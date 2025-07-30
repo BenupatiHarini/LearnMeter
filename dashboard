@@ -1,0 +1,5 @@
+import streamlit as st
+
+st.title("LearnMeter Dashboard")
+st.metric("Engagement Score", 83)
+st.line_chart([60, 65, 70, 68, 83]) 
