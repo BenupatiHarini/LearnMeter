@@ -188,10 +188,17 @@ async def get_engagement_summary(participantId: str = None, platform: str = None
         filter_dict["platform"] = platform
     
     # Get latest engagement data
-    browser_data = await db.browser_data.find(filter_dict).sort("timestamp", -1).to_list(100)
+    browser_data_raw = await db.browser_data.find(filter_dict).sort("timestamp", -1).to_list(100)
     
-    if not browser_data:
+    if not browser_data_raw:
         return {"message": "No engagement data found", "data": []}
+    
+    # Convert to BrowserData objects to handle serialization
+    browser_data = []
+    for data in browser_data_raw:
+        # Remove MongoDB ObjectId
+        data.pop('_id', None)
+        browser_data.append(data)
     
     # Calculate averages
     total_records = len(browser_data)
