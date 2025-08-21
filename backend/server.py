@@ -35,6 +35,74 @@ class StatusCheck(BaseModel):
 class StatusCheckCreate(BaseModel):
     client_name: str
 
+# Browser Extension Models
+class BrowserData(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    participantId: str
+    platform: str
+    event: str
+    mouseActivity: int = Field(default=0)
+    keyboardActivity: int = Field(default=0)
+    isTabActive: bool = Field(default=True)
+    microphoneOn: bool = Field(default=False)
+    cameraOn: bool = Field(default=False)
+    chatMessages: int = Field(default=0)
+    engagementScore: int = Field(default=0)
+    lastActivity: int = Field(default_factory=lambda: int(datetime.utcnow().timestamp() * 1000))
+    participantsCount: int = Field(default=0)
+    timestamp: int = Field(default_factory=lambda: int(datetime.utcnow().timestamp() * 1000))
+
+class BrowserDataCreate(BaseModel):
+    participantId: str
+    platform: str
+    event: str
+    mouseActivity: int = Field(default=0)
+    keyboardActivity: int = Field(default=0)
+    isTabActive: bool = Field(default=True)
+    microphoneOn: bool = Field(default=False)
+    cameraOn: bool = Field(default=False)
+    chatMessages: int = Field(default=0)
+    engagementScore: int = Field(default=0)
+    lastActivity: int = Field(default_factory=lambda: int(datetime.utcnow().timestamp() * 1000))
+    participantsCount: int = Field(default=0)
+    timestamp: int = Field(default_factory=lambda: int(datetime.utcnow().timestamp() * 1000))
+
+class ChatMessage(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    participantId: str
+    platform: str
+    totalMessages: int
+    newMessage: bool = Field(default=False)
+    timestamp: int = Field(default_factory=lambda: int(datetime.utcnow().timestamp() * 1000))
+
+class ChatMessageCreate(BaseModel):
+    participantId: str
+    platform: str
+    totalMessages: int
+    newMessage: bool = Field(default=False)
+    timestamp: int = Field(default_factory=lambda: int(datetime.utcnow().timestamp() * 1000))
+
+class ParticipantAction(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    participantId: str
+    platform: str
+    action: str
+    microphoneState: bool = Field(default=False)
+    cameraState: bool = Field(default=False)
+    key: str = Field(default="")
+    count: int = Field(default=0)
+    timestamp: int = Field(default_factory=lambda: int(datetime.utcnow().timestamp() * 1000))
+
+class ParticipantActionCreate(BaseModel):
+    participantId: str
+    platform: str
+    action: str
+    microphoneState: bool = Field(default=False)
+    cameraState: bool = Field(default=False)
+    key: str = Field(default="")
+    count: int = Field(default=0)
+    timestamp: int = Field(default_factory=lambda: int(datetime.utcnow().timestamp() * 1000))
+
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
