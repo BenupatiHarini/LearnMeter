@@ -14,7 +14,7 @@
     "https://*.teams.microsoft.com/*",
     "https://meet.google.com/*",
     "https://*.webex.com/*",
-    "http://localhost:8001/*"
+    "https://learnmeter.preview.emergentagent.com/*"
   ],
   "background": {
     "service_worker": "background.js"
