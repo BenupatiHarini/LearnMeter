@@ -120,6 +120,100 @@ async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
 
+# Browser Extension Endpoints
+@api_router.post("/browser-data", response_model=BrowserData)
+async def create_browser_data(input: BrowserDataCreate):
+    browser_data_dict = input.dict()
+    browser_data_obj = BrowserData(**browser_data_dict)
+    _ = await db.browser_data.insert_one(browser_data_obj.dict())
+    return browser_data_obj
+
+@api_router.get("/browser-data", response_model=List[BrowserData])
+async def get_browser_data(participantId: str = None, platform: str = None, limit: int = 1000):
+    filter_dict = {}
+    if participantId:
+        filter_dict["participantId"] = participantId
+    if platform:
+        filter_dict["platform"] = platform
+    
+    browser_data = await db.browser_data.find(filter_dict).sort("timestamp", -1).to_list(limit)
+    return [BrowserData(**data) for data in browser_data]
+
+@api_router.post("/chat-message", response_model=ChatMessage)
+async def create_chat_message(input: ChatMessageCreate):
+    chat_message_dict = input.dict()
+    chat_message_obj = ChatMessage(**chat_message_dict)
+    _ = await db.chat_messages.insert_one(chat_message_obj.dict())
+    return chat_message_obj
+
+@api_router.get("/chat-message", response_model=List[ChatMessage])
+async def get_chat_messages(participantId: str = None, platform: str = None, limit: int = 1000):
+    filter_dict = {}
+    if participantId:
+        filter_dict["participantId"] = participantId
+    if platform:
+        filter_dict["platform"] = platform
+    
+    chat_messages = await db.chat_messages.find(filter_dict).sort("timestamp", -1).to_list(limit)
+    return [ChatMessage(**message) for message in chat_messages]
+
+@api_router.post("/participant-action", response_model=ParticipantAction)
+async def create_participant_action(input: ParticipantActionCreate):
+    participant_action_dict = input.dict()
+    participant_action_obj = ParticipantAction(**participant_action_dict)
+    _ = await db.participant_actions.insert_one(participant_action_obj.dict())
+    return participant_action_obj
+
+@api_router.get("/participant-action", response_model=List[ParticipantAction])
+async def get_participant_actions(participantId: str = None, platform: str = None, action: str = None, limit: int = 1000):
+    filter_dict = {}
+    if participantId:
+        filter_dict["participantId"] = participantId
+    if platform:
+        filter_dict["platform"] = platform
+    if action:
+        filter_dict["action"] = action
+    
+    participant_actions = await db.participant_actions.find(filter_dict).sort("timestamp", -1).to_list(limit)
+    return [ParticipantAction(**action) for action in participant_actions]
+
+# Engagement Analytics Endpoints
+@api_router.get("/engagement-summary")
+async def get_engagement_summary(participantId: str = None, platform: str = None):
+    """Get engagement summary for a participant or platform"""
+    filter_dict = {}
+    if participantId:
+        filter_dict["participantId"] = participantId
+    if platform:
+        filter_dict["platform"] = platform
+    
+    # Get latest engagement data
+    browser_data = await db.browser_data.find(filter_dict).sort("timestamp", -1).to_list(100)
+    
+    if not browser_data:
+        return {"message": "No engagement data found", "data": []}
+    
+    # Calculate averages
+    total_records = len(browser_data)
+    avg_engagement = sum(data.get("engagementScore", 0) for data in browser_data) / total_records
+    avg_mouse_activity = sum(data.get("mouseActivity", 0) for data in browser_data) / total_records
+    avg_keyboard_activity = sum(data.get("keyboardActivity", 0) for data in browser_data) / total_records
+    
+    # Count active sessions (where tab was active)
+    active_sessions = sum(1 for data in browser_data if data.get("isTabActive", False))
+    active_percentage = (active_sessions / total_records) * 100
+    
+    return {
+        "summary": {
+            "totalRecords": total_records,
+            "averageEngagement": round(avg_engagement, 2),
+            "averageMouseActivity": round(avg_mouse_activity, 2),
+            "averageKeyboardActivity": round(avg_keyboard_activity, 2),
+            "activeSessionPercentage": round(active_percentage, 2),
+        },
+        "data": browser_data[:10]  # Return latest 10 records
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 
