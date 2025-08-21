@@ -1,7 +1,7 @@
 // Background script to handle extension lifecycle and communication
 class LearnMeterBackground {
   constructor() {
-    this.serverUrl = 'http://localhost:8001';
+    this.serverUrl = 'https://learnmeter.preview.emergentagent.com';
     this.participantId = this.generateParticipantId();
     this.isTrackingActive = false;
     this.currentPlatform = null;
